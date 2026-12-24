@@ -66,9 +66,12 @@ npm run dist
 
 | 产物 | 说明 |
 | --- | --- |
-| `release\竞智AI-3.0.2-便携版.exe` | 最新单文件便携版，双击即用，无需安装（约 107 MB，含专业/高校目录） |
+| `release\竞智AI-3.0.4-便携版.exe` | 最新单文件便携版，双击即用，无需安装（约 107 MB，含专业/高校目录） |
+| `release\竞智AI-3.0.3-便携版.exe` | 加入职业本科目录的版本 |
 | `release\竞智AI-3.0.0-便携版.exe` | 3.0.0 首版便携包，留档对照 |
 | `release\win-unpacked\竞智AI.exe` | 免解压运行目录版，启动更快（约 240 MB） |
+
+> 仓库只托管源码、图标与自检截图；`node_modules/`、`dist/`、`release/`、`data/` 由 `.gitignore` 排除，安装包请在本地执行 `npm run dist` 生成，或到 Releases 下载。
 
 > 国内网络下 electron-builder 下载二进制容易超时，打包前先设置镜像：
 > `$env:ELECTRON_MIRROR="https://npmmirror.com/mirrors/electron/"`
