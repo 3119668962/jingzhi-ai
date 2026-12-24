@@ -1,8 +1,8 @@
 {
   "name": "jingzhi-ai",
   "productName": "竞智AI",
-  "version": "2.0.0",
-  "description": "大学生个性化竞赛智能推荐与成长规划平台",
+  "version": "3.0.4",
+  "description": "大学生个性化竞赛智能推荐与成长规划平台 · 3.0 · 工作台搜索 + 教育部专业/高校目录",
   "private": true,
   "main": "electron/main.cjs",
   "author": "竞智AI",
@@ -13,6 +13,7 @@
     "dev": "concurrently -k \"npm:dev:vite\" \"wait-on http://127.0.0.1:5173 && npm:dev:electron\"",
     "build": "vite build",
     "preview": "vite preview",
+    "icons": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-icons.ps1",
     "dist": "vite build && electron-builder --win portable",
     "dist:dir": "vite build && electron-builder --win --dir"
   },
@@ -43,6 +44,7 @@
       "package.json"
     ],
     "win": {
+      "icon": "build/icon.ico",
       "target": [
         {
           "target": "portable",
@@ -58,3 +60,6 @@
     }
   }
 }
+
+
+

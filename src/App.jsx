@@ -36,6 +36,7 @@ export default function App() {
   const [editingProfile, setEditingProfile] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [planTargetId, setPlanTargetId] = useState('');
+  const [searchToken, setSearchToken] = useState(0);
   const [toast, setToast] = useState(null);
   const hydrated = useRef(false);
 
@@ -136,6 +137,25 @@ export default function App() {
     setDetailOrigin(view === 'detail' ? detailOrigin : view);
     setSelectedId(id);
   };
+
+  const focusSearch = () => {
+    setEditingProfile(false);
+    setSelectedId(null);
+    setView('dashboard');
+    setSearchToken((token) => token + 1);
+  };
+
+  useEffect(() => {
+    if (!ready || !workspace.profile?.profileComplete) return undefined;
+    const handler = (event) => {
+      if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === 'k') {
+        event.preventDefault();
+        focusSearch();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [ready, workspace.profile?.profileComplete, view, detailOrigin]);
 
   const closeDetail = () => {
     setSelectedId(null);
@@ -317,8 +337,10 @@ export default function App() {
       <Sidebar
         active={activeNav}
         onNavigate={navigate}
+        onSearch={focusSearch}
         conflictCount={conflicts.length}
         onOpenSettings={() => setSettingsOpen(true)}
+        totalCount={competitions.length}
         engineLabel={settings?.aiEnabled && settings?.hasAiKey ? '大模型增强引擎' : '端侧智能匹配引擎'}
       />
       <div className="app-main">
@@ -327,6 +349,7 @@ export default function App() {
           profile={profile}
           onProfile={() => setEditingProfile(true)}
           onNavigate={navigate}
+          onSearch={focusSearch}
           aiEnabled={Boolean(settings?.aiEnabled && settings?.hasAiKey)}
           conflictCount={conflicts.length}
         />
@@ -357,6 +380,8 @@ export default function App() {
                   onNavigate={navigate}
                   onOpenPlan={openPlan}
                   onLoadDemo={handleLoadDemo}
+                  searchToken={searchToken}
+                  customCount={workspace.userCompetitions.length}
                 />
               )}
               {view === 'discover' && ranked && (

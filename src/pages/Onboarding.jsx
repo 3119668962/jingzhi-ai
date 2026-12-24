@@ -21,18 +21,20 @@ import {
   WandSparkles,
 } from 'lucide-react';
 import {
-  ALL_MAJORS,
   DEGREES,
   EMPTY_PROFILE,
   GOAL_DIRECTIONS,
-  GRADE_OPTIONS,
   SKILL_LEVELS,
   SKILLS,
   TARGET_LEVELS,
   TIMETABLE_TEMPLATE,
   WEEKDAY_LABELS,
+  getGradeOptions,
   parseTimetableCsv,
 } from '../data/profile';
+import { degreeCatalogMeta, findMajorAnyTrack } from '../data/majors';
+import { UNIVERSITY_META } from '../data/universities';
+import { MajorPicker, SchoolPicker } from '../components/ProfilePickers';
 import { Logo, Toggle } from '../components/ui';
 
 const STEPS = [
@@ -68,7 +70,12 @@ function cloneProfile(source) {
 
 export default function Onboarding({ initialProfile, onComplete, onLoadDemo, isEditing = false }) {
   const [step, setStep] = useState(0);
-  const [draft, setDraft] = useState(() => cloneProfile(initialProfile));
+  const [draft, setDraft] = useState(() => {
+    const base = cloneProfile(initialProfile);
+    const options = getGradeOptions(base.degree);
+    // 兼容旧数据：本科却存了「研二」这类跨层次年级时，回落到该层次的第一个年级
+    return options.includes(base.grade) ? base : { ...base, grade: options[0] };
+  });
   const [error, setError] = useState('');
   const [generating, setGenerating] = useState(false);
   const [abilityTab, setAbilityTab] = useState('skills');
@@ -87,6 +94,24 @@ export default function Onboarding({ initialProfile, onComplete, onLoadDemo, isE
   const update = (patch) => {
     setDraft((current) => ({ ...current, ...patch }));
     setError('');
+  };
+
+  const gradeOptions = getGradeOptions(draft.degree);
+  const majorMeta = degreeCatalogMeta(draft.degree);
+
+  const selectDegree = (degree) => {
+    if (degree === draft.degree) return;
+    const options = getGradeOptions(degree);
+    // 专业跟着培养层次走：专科与本科专业目录不通用，切换后需要重选
+    const majorStillValid = !!draft.major && !!findMajorAnyTrack(degree, draft.major);
+    update({
+      degree,
+      grade: options.includes(draft.grade) ? draft.grade : options[0],
+      major: majorStillValid ? draft.major : '',
+    });
+    if (draft.major && !majorStillValid) {
+      setError(`已切换到「${degree}」，请重新选择对应层次的专业。`);
+    }
   };
 
   const updateGoal = (patch) => {
@@ -118,7 +143,7 @@ export default function Onboarding({ initialProfile, onComplete, onLoadDemo, isE
     if (targetStep > 0) {
       if (!draft.name.trim()) return '请填写你的姓名或昵称。';
       if (!draft.school.trim()) return '请填写所在学校。';
-      if (!draft.major.trim()) return '请填写或选择专业。';
+      if (!draft.major.trim()) return '请选择就读专业（先选培养层次，再选专业）。';
     }
     if (targetStep === 4) {
       if (!draft.goals.directions.length) return '请至少选择一个目标发展方向。';
@@ -362,45 +387,29 @@ export default function Onboarding({ initialProfile, onComplete, onLoadDemo, isE
                       placeholder="如：林知夏"
                     />
                   </label>
-                  <label className="field">
-                    <span>所在学校 <em>*</em></span>
-                    <input
+                  <div className="field">
+                    <span>
+                      所在学校 <em>*</em>
+                      <small className="field-inline-hint">{UNIVERSITY_META.total} 所可检索</small>
+                    </span>
+                    <SchoolPicker
+                      id="onboarding-school"
                       value={draft.school}
-                      onChange={(event) => update({ school: event.target.value })}
-                      placeholder="如：江南理工大学"
+                      onChange={(school) => update({ school })}
                     />
-                  </label>
-                  <label className="field">
-                    <span>就读专业 <em>*</em></span>
-                    <input
-                      list="major-options"
-                      value={draft.major}
-                      onChange={(event) => update({ major: event.target.value })}
-                      placeholder="输入或选择专业"
-                    />
-                    <datalist id="major-options">
-                      {ALL_MAJORS.map((major) => <option value={major} key={major} />)}
-                    </datalist>
-                  </label>
-                  <label className="field">
-                    <span>班级</span>
-                    <input
-                      value={draft.className}
-                      onChange={(event) => update({ className: event.target.value })}
-                      placeholder="选填，如：网工 2302 班"
-                    />
-                  </label>
+                  </div>
                 </div>
+
                 <div className="form-grid two-columns">
                   <div className="field">
-                    <span>培养层次</span>
+                    <span>培养层次 <em>*</em></span>
                     <div className="segmented">
                       {DEGREES.map((degree) => (
                         <button
                           type="button"
                           key={degree}
                           className={draft.degree === degree ? 'is-selected' : ''}
-                          onClick={() => update({ degree })}
+                          onClick={() => selectDegree(degree)}
                         >
                           {degree}
                         </button>
@@ -408,9 +417,31 @@ export default function Onboarding({ initialProfile, onComplete, onLoadDemo, isE
                     </div>
                   </div>
                   <div className="field">
-                    <span>当前年级</span>
+                    <span>就读专业 <em>*</em></span>
+                    <MajorPicker
+                      id="onboarding-major"
+                      degree={draft.degree}
+                      value={draft.major}
+                      onChange={(major) => update({ major })}
+                    />
+                    <small className="field-hint">
+                      {majorMeta.tracks.length > 1
+                        ? `本科两条目录：普通本科 ${majorMeta.tracks[0].count} 个 + 职业本科 ${majorMeta.tracks[1].count} 个，面板内可切换`
+                        : draft.degree === '硕士' || draft.degree === '博士'
+                          ? `按本科目录检索（${majorMeta.majors} 个），研究生阶段多按一级学科招生`
+                          : `先选培养层次，可选专业会随之切换（${majorMeta.majors} 个）`}
+                    </small>
+                  </div>
+                </div>
+
+                <div className="form-grid two-columns">
+                  <div className="field">
+                    <span>
+                      当前年级
+                      <small className="field-inline-hint">{gradeOptions.length} 个年级可选</small>
+                    </span>
                     <div className="chip-select compact">
-                      {GRADE_OPTIONS.map((grade) => (
+                      {gradeOptions.map((grade) => (
                         <button
                           type="button"
                           key={grade}
@@ -422,6 +453,14 @@ export default function Onboarding({ initialProfile, onComplete, onLoadDemo, isE
                       ))}
                     </div>
                   </div>
+                  <label className="field">
+                    <span>班级</span>
+                    <input
+                      value={draft.className}
+                      onChange={(event) => update({ className: event.target.value })}
+                      placeholder="选填，如：网工 2302 班"
+                    />
+                  </label>
                 </div>
                 <div className="privacy-note">
                   <LockKeyhole size={16} />
@@ -867,3 +906,4 @@ export default function Onboarding({ initialProfile, onComplete, onLoadDemo, isE
     </div>
   );
 }
+

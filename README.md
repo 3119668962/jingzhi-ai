@@ -1,81 +1,162 @@
-# 竞智AI（jingzhi-ai）
+# 竞智AI 3.0 · 桌面端应用
 
-大学生个性化竞赛智能推荐与成长规划平台，基于 Electron + React + Vite 的桌面应用。
+大学生个性化竞赛智能推荐与成长规划平台。3.0 在 2.0 的完整功能之上，新增**自绘应用图标**、**工作台竞赛搜索**与**全站版式优化**，并向下兼容 1.0、2.0 的全部能力。
 
-> 仓库名只能使用 ASCII 字符，因此仓库地址为 `jingzhi-ai`，产品名为「竞智AI」。
+---
 
-## 版本
+## 一、本版三项迭代
 
-- **v2.0（当前）**：竞赛目录支持手动添加竞赛；匹配逻辑与界面同步优化
-- v1.0：首个版本，含竞赛库、匹配推荐、备赛计划、日程与个人档案
+### 1. 全新应用图标（自行创作并全链路应用）
 
-## 直接使用（无需开发环境）
+- 视觉：深海军蓝 → 宝蓝 → 青绿斜向渐变圆角方底，白色线条奖杯，杯身中央薄荷青四角星芒，寓意「竞赛荣誉 + 智能匹配」。
+- 源图：`build/icon-source.png`（1536×1536），多尺寸成品由 `tools/build-icons.ps1` 用纯 PowerShell + System.Drawing 一次性生成（含圆角遮罩、小尺寸内容微放大、手写 ICO 容器）。
+- 已落地位置：
 
-在 [Releases](https://github.com/3119668962/jingzhi-ai/releases/latest) 页面下载 Windows 便携版：
-
-- `jingzhi-ai-2.0.0-portable-win-x64.exe`（Windows x64，106 MB，双击即可运行，无需安装）
-
-> 注：GitHub 对文件名中的非 ASCII 字符会做过滤，因此发布资产使用英文文件名，应用内的产品名仍为「竞智AI」。
-
-## 功能概览
-
-- **竞赛库**：浏览、检索、按类别与难度筛选竞赛，查看官网与报名信息
-- **智能匹配**：基于个人画像（专业、年级、技能、时间投入等）计算匹配度并排序推荐
-- **竞赛详情**：赛事介绍、时间节点、备赛要点、相关资源
-- **成长规划**：生成阶段性备赛计划，跟踪进度
-- **日程管理**：报名截止、比赛时间等节点汇总
-- **个人档案**：画像填写与维护、收藏管理
-- **可选 AI 增强**：在设置中填入 OpenAI 兼容接口地址与 API Key 后，可对推荐结果做进一步润色；可选接入 Tavily 做联网检索（Key 仅保存在本地）
-
-## 技术栈
-
-| 层 | 技术 |
+| 用途 | 文件 |
 | --- | --- |
-| 桌面容器 | Electron 45（`electron/main.cjs`、`electron/preload.cjs`） |
-| 前端 | React 19 + Vite 8 |
-| 图标 | lucide-react |
-| 打包 | electron-builder（Windows portable / x64） |
+| Windows 可执行文件图标 | `build/icon.ico`（16/20/24/32/40/48/64/128/256 九档）、`electron/assets/icon.ico` |
+| 应用内 Logo / 侧边栏品牌 | `src/assets/icon.png`（256） |
+| 网页 favicon / 开屏 | `public/icon.png`（64）→ 构建到 `dist/icon.png` |
+| Electron 窗口图标 | `electron/main.cjs` 中 `resolveWindowIcon()` 读取 `electron/assets/icon.png` |
+| 打包配置 | `package.json` → `build.win.icon = build/icon.ico` |
 
-## 目录结构
+重新生成图标：`npm run icons`。
+
+### 2. 首页工作台新增竞赛搜索
+
+- 组件：`src/components/CompetitionSearch.jsx`。
+- 能力：
+  - 关键词检索已收录的 84 项赛事，字段覆盖**名称、简称、标签、主办方、类别、面向专业、简介、赛程**；
+  - 分层打分排序（名称前缀 > 名称包含 > 简称 > 标签 > 类别 > 专业领域 > 主办方 > 简介 > 赛程），同级按匹配指数 R 排序；
+  - 10 个类别快捷筛选（带数量）、6 个热门关键词、结果内关键词高亮；
+  - 键盘操作：`↑ ↓` 选择、`Enter` 打开详情、`Esc` 清空；
+  - 结果最多展示 8 条，显示类别徽章、R 分数、报名窗口，可直接进入赛事详情。
+- 三个入口都能唤起：工作台 Hero 区「搜索竞赛」按钮、左侧导航「搜索赛事」、顶栏搜索胶囊；全局快捷键 **Ctrl/⌘ + K**。
+
+### 3. 版式与布局优化
+
+- 统一栅格与间距：侧边栏 268px、顶栏 88px、内容区最大 1580px、面板圆角 16px、卡片阴影统一。
+- 工作台：Hero 1.32 : 0.92 双栏、数据条 4 列、主区 1.6fr + 右栏自适应；备赛路线迷你卡改两列，训练时段、冲突提醒、能力雷达全部重排。
+- 补齐 1.0/2.0 缺失的组件样式（近百个类名此前未定义），修复了：
+  - 备赛计划页：阶段卡任务清单、每周训练时段、赛道优先级、风险提醒；
+  - 时间冲突页：周历 7 列与表头错位（原表头和列各偏移一格）、课程/赛事色块尺寸、冲突徽标；
+  - 我的画像页：基础信息 3×2 栅格、能力行（原文字被挤成竖排）、雷达图吸顶、证书/经历/课程表；
+  - 赛事详情页：Hero 结构（标题、标签、四宫格信息、操作按钮）、五维评分、能力对比、推荐赛道、四阶段预览、关键事实栏。
+- 响应式：新增 1440 / 1320 / 1180 / 940 / 760 五档断点，笔记本 125%–150% 缩放下不再横向溢出。
+
+---
+
+## 二、运行与打包
+
+```bash
+# 安装依赖（已安装可跳过）
+npm install
+
+# 开发（Vite + Electron 热更新）
+npm run dev
+
+# 只构建前端产物到 dist/
+npm run build
+
+# 打包 Windows 便携版 exe 到 release/
+npm run dist
+```
+
+### 已产出的安装包
+
+| 产物 | 说明 |
+| --- | --- |
+| `release\竞智AI-3.0.2-便携版.exe` | 最新单文件便携版，双击即用，无需安装（约 107 MB，含专业/高校目录） |
+| `release\竞智AI-3.0.0-便携版.exe` | 3.0.0 首版便携包，留档对照 |
+| `release\win-unpacked\竞智AI.exe` | 免解压运行目录版，启动更快（约 240 MB） |
+
+> 国内网络下 electron-builder 下载二进制容易超时，打包前先设置镜像：
+> `$env:ELECTRON_MIRROR="https://npmmirror.com/mirrors/electron/"`
+> `$env:ELECTRON_BUILDER_BINARIES_MIRROR="https://npmmirror.com/mirrors/electron-builder-binaries/"`
+
+- 技术栈：Electron 45 + React 19 + Vite 8 + lucide-react + electron-builder 26。
+- 数据存储：Electron 下写入程序目录 `data/workspace.json`、`data/settings.json`（API Key 经 `safeStorage` 加密）；浏览器调试时回退到 localStorage（`jingzhi-workspace-v1`）。
+
+## 三、目录说明
 
 ```
-.
-├─ electron/            # 主进程与 preload（窗口、本地存储、外部链接、AI/搜索代理）
+应用文件/
+├─ build/                 # 图标资源（源图 + 多尺寸 png/ico）
+├─ dist/                  # 前端构建产物（被 electron 加载）
+├─ electron/              # 主进程 main.cjs / preload.cjs / assets 图标
+├─ public/                # 静态资源（icon.png）
 ├─ src/
-│  ├─ main.jsx           # 应用入口
-│  ├─ App.jsx            # 路由与全局状态
-│  ├─ components/        # CompetitionCard、SettingsModal、Shell、ui
-│  ├─ pages/             # Dashboard、Discover、CompetitionDetail、Plan、Schedule、Profile、Directory、Onboarding
-│  ├─ lib/               # bridge（桌面/浏览器桥接）、matcher（匹配算法）、planner（规划生成）
-│  ├─ data/              # competitions（竞赛库）、profile（画像模板）
-│  └─ styles.css
-├─ index.html
-├─ vite.config.js
-└─ package.json
+│  ├─ components/         # Shell、ui、CompetitionCard、CompetitionSearch、ProfilePickers 等
+│  ├─ data/               # 84 项赛事目录、教育部专业目录与高校名单（major-catalog.json / universities.json）
+│  ├─ lib/                # 匹配引擎 matcher.js、planner.js、bridge.js
+│  ├─ pages/              # 工作台/推荐/竞赛库/计划/冲突/画像/详情
+│  └─ styles.css          # 全站样式（含 3.0 版式优化段）
+├─ tools/                 # build-icons.ps1、screenshot.cjs 等辅助脚本
+├─ screenshots/           # 界面自检截图
+└─ release/               # 打包输出
 ```
 
-## 本地开发
+## 四、与 1.0 / 2.0 的关系
 
-需要 Node.js 20 及以上（推荐 22 LTS）。
+3.0 以 2.0 源码为基线（2.0 本身已包含 1.0 的全部页面、匹配引擎与本地存储逻辑），在此基础上叠加上述三项迭代，因此**页面、功能、数据与交互均为两版的超集**，不会丢失 1.0/2.0 的任何能力。
+桌面上的 `竞智AI 1.0`、`竞智AI 2.0` 目录保持原样未改动，可继续对照使用。
 
-```bash
-npm install        # 安装依赖
-npm run dev        # 同时启动 Vite 与 Electron 窗口
-npm run dev:vite   # 仅启动前端（浏览器预览，部分桌面能力不可用）
-```
+## 五、修订记录
 
-## 构建与打包
+> 从 1.0 到 3.0.4 的完整迭代历史、每次改动的动因与处理方式，见仓库根目录 [`CHANGELOG.md`](./CHANGELOG.md)。
 
-```bash
-npm run build      # 构建前端到 dist/
-npm run dist       # 构建并生成 Windows 便携版到 release/
-```
+### 3.0.1 · 两处问题修复
 
-## 数据与隐私
+1. **右上角显示错误（系统标题栏按钮压住「载入示例画像」）**
+   - 原因：窗口使用 `titleBarStyle: hidden` + `titleBarOverlay`（44px），系统的最小化/最大化/关闭绘制在窗口右上角；引导页工具栏从 y=0 开始排版，按钮正好落在按钮组上。
+   - 处理：引导页主列改为独立滚动容器（`.onboarding-main`），工具栏 `position: sticky` + 顶部 52px 安全区，右上角 44×158px 区域内不再放任何可点击元素；同时补上 `.drag-region / .no-drag` 规则，让顶栏、侧栏品牌区、引导页左侧深色面板都能拖动窗口（此前 `drag-region` 类没有对应样式，无边框窗口无法拖动）。
+   - 内容列宽 820px 居中，窄窗（≤1120）下也不会贴上系统按钮。
+2. **培养层次选「本科」却出现「研一/研二/研三」**
+   - 原因：`GRADE_OPTIONS` 是固定 7 项的扁平数组，年级与培养层次没有关联。
+   - 处理：新增 `GRADES_BY_DEGREE` 与 `getGradeOptions(degree)`：专科（高职）→ 大一~大三、本科 → 大一~大四、硕士 → 研一~研三、博士 → 博一~博四；切换层次时若原年级不属于新层次，自动回落到新层次的第一个年级；旧数据里「本科 + 研二」这类脏值在打开引导页时也会被纠正。培养层次顺序同时调整为「专科（高职）→ 本科 → 硕士 → 博士」。
+   - 自检脚本：`tools/debug-onboarding.cjs`（输出 `screenshots/onb-01-default.png` 等四张图，并校验右上角安全区无侵入）。
 
-- 桌面端数据通过主进程持久化保存在本地；浏览器预览模式下使用 `localStorage`
-- 大模型 / 搜索服务的 API Key 只保存在本机，不会写入仓库或上传
+### 3.0.2 · 专业与学校改为教育部目录级联选择
 
-## 说明
+**1. 就读专业：先选层次、再选专业，只出现该层次的专业**
 
-为保证仓库轻量可维护，以下内容未纳入版本管理（见 `.gitignore`）：`node_modules/`、`dist/`、`release/`、`.runtime/` 以及随包附带的运行时 zip。安装包请从 Releases 下载。
+- 原问题：`<input list>` + `<datalist>` 在 Electron 里只弹一小条候选项、且无法滚动查看完整列表，用户「下拉看不到具体专业」。
+- 处理：换成自绘检索下拉 `src/components/ProfilePickers.jsx`（`MajorPicker`），支持输入即筛、分组吸顶（学科门类 / 专业大类 → 专业类）、专业代码、键盘上下选择、回车确认、Esc 关闭、面板方向自动翻转（下方空间不足时向上展开）。
+- 级联规则：培养层次在前、就读专业在后；`degree` 为空时专业框禁用并提示「请先选择培养层次」；选专科只能检索高职专科 744 个专业，选本科只能检索本科 845 个专业；切换层次后若原专业不属于新层次，自动清空并提示重选。
+- 「智能推荐」页的专业方向输入同步换成同一个选择器，按画像里的培养层次检索（原先也是 datalist）。
+
+**2. 所在学校：全国高校名单可联想**
+
+- 新增 `SchoolPicker`：输入校名前几个字即匹配（前缀命中优先，其次包含命中，再次省份/城市命中，同分本科优先），结果按省份分组、右侧标注本科/专科；支持键盘导航与清除。
+- 允许名单外校名：无匹配时可直接保留输入内容（分校、军队院校等不在名单内的写法不会被卡住）。
+
+**3. 数据来源与口径（均为教育部公开文件，已随应用离线打包）**
+
+| 数据 | 来源 | 规模 |
+| --- | --- | --- |
+| 本科专业目录 | 《普通高等学校本科专业目录（2025年）》 | 12 学科门类 / 93 专业类 / 845 专业 |
+| 高职专科专业 | 《职业教育专业目录（2021年）》高职专科部分 | 19 专业大类 / 97 专业类 / 744 专业 |
+| 职业本科专业 | 同一目录的高等职业教育本科部分 | 19 专业大类 / 90 专业类 / 247 专业（本科层次可切换） |
+| 中职专业 | 同一目录的中等职业教育部分 | 358 个，已入库，界面暂未开放 |
+| 全国高等学校 | 教育部《全国高等学校名单》（2026-06-17） | 31 个省市区 / 2952 所（本科 1412、专科 1540） |
+
+- 生成脚本：`tools/build-major-catalog.py`（Python + pypdf/python-docx 解析 PDF、DOCX）、`tools/build-university-data.cjs`（抓取并清洗名单表格）；产物为 `src/data/major-catalog.json`、`src/data/universities.json`，原始文件留在 `tools/catalog-raw/`。
+- 已知边界：硕士、博士暂无独立目录，沿用本科专业名检索（研究生阶段多按一级学科招生）；成人高校（244 所）未导入；专科仅收录 2021 版目录，未含 2022 年后的增补专业。
+
+### 3.0.3 · 专业选择加入职业本科目录
+
+- 本科层次现在有两条目录：「普通本科 845」与「职业本科 247」。打开专业下拉时面板顶部出现两个可切换的目录按钮，默认停在普通本科；切到职业本科后按 19 个专业大类 / 90 个专业类检索（如「网络工程技术 310202」）。
+- 已选专业属于职业本科时，再次打开面板会自动落在职业本科这一栏，不会出现"选了看不到"的情况；切换培养层次时两条目录都会参与校验，此前职业本科专业会被误判为无效。
+- 培养层次仍只有「专科（高职）/ 本科 / 硕士 / 博士」四档：职业本科属于本科层次，学校选职业本科院校（如广东工商职业技术大学）+ 层次选本科 + 专业选职业本科目录即可。
+- 中职（358 个）仍只入库未开放。
+
+### 3.0.4 · 修复第二步「证书 / 竞赛经历」布局错乱
+
+- 现象：证书页的快捷证书标签挤成一条窄列，右侧录入框被压到一百多像素、标签文字互相叠字（"成绩 / 证书 / 名称 / 时间"糊在一起），已录证书卡片也被挤到角落。
+- 原因：外壳容器 `.subform` 被误并进 `.inline-form` 那条五列栅格规则（`grid-template-columns: 1.2fr .8fr .8fr .8fr auto`），于是它把"快捷标签 / 录入表单 / 已录列表"三个子块横向排成了五列；同时 `@media` 里的两列覆盖也只作用于同样的选择器列表。
+- 处理：把 `.subform` 从表单栅格选择器里摘出，改为单列纵向堆叠（`grid-template-columns: minmax(0,1fr); gap: 10px`），内部 `.inline-form` 恢复整行四列（3 输入 + 添加按钮）。证书与竞赛经历两个 Tab 同源，一并恢复。
+- 自检脚本：`tools/debug-certs.cjs`（输出 `screenshots/onb-17-certs.png`、`onb-18-exp.png`，并打印子表单与输入框实测宽度）。
+
+
+
+

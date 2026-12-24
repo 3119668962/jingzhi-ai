@@ -19,8 +19,9 @@ import {
 } from 'lucide-react';
 import { EmptyState, ProgressBar, SourceNotice } from '../components/ui';
 import { RecommendationCard } from '../components/CompetitionCard';
+import { MajorPicker } from '../components/ProfilePickers';
 import { rankCompetitions } from '../lib/matcher';
-import { ALL_MAJORS, GOAL_DIRECTIONS, SKILLS, SKILL_LEVELS } from '../data/profile';
+import { GOAL_DIRECTIONS, SKILLS, SKILL_LEVELS } from '../data/profile';
 import { api } from '../lib/bridge';
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
@@ -320,21 +321,16 @@ export default function Discover({
         </div>
 
         <div className="match-criteria">
-          <label className="field">
-            <span>专业方向</span>
-            <div className="input-with-icon">
-              <GraduationCap size={16} />
-              <input
-                list="discover-major-options"
-                value={draftMajor}
-                onChange={(event) => setDraftMajor(event.target.value)}
-                placeholder="输入或选择专业"
-              />
-              <datalist id="discover-major-options">
-                {ALL_MAJORS.map((major) => <option value={major} key={major} />)}
-              </datalist>
-            </div>
-          </label>
+          <div className="field">
+            <span>专业方向 <small>按 {profile.degree || '本科'} 目录</small></span>
+            <MajorPicker
+              id="discover-major"
+              degree={profile.degree || '本科'}
+              value={draftMajor}
+              onChange={setDraftMajor}
+              placeholder="搜索或选择专业"
+            />
+          </div>
           <div className="field">
             <span>希望参赛时间</span>
             <div className="month-range compact">

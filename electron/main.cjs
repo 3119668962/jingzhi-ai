@@ -251,15 +251,24 @@ async function enhanceWithModel(payload) {
   }
 }
 
+function resolveWindowIcon() {
+  const candidates = [
+    path.join(__dirname, 'assets', 'icon.png'),
+    path.join(__dirname, '..', 'build', 'icon.png'),
+  ];
+  return candidates.find((file) => fs.existsSync(file)) || undefined;
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1512,
-    height: 982,
-    minWidth: 1180,
+    width: 1560,
+    height: 1000,
+    minWidth: 1120,
     minHeight: 720,
     show: false,
     backgroundColor: '#f4f7fc',
-    title: '竞智AI',
+    title: '竞智AI 3.0',
+    icon: resolveWindowIcon(),
     titleBarStyle: 'hidden',
     titleBarOverlay: {
       color: '#f4f7fc',

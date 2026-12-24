@@ -8,6 +8,7 @@ import {
   Clock3,
   Compass,
   Route,
+  Search,
   Sparkles,
   Target,
   TrendingUp,
@@ -23,6 +24,7 @@ import {
   SourceNotice,
 } from '../components/ui';
 import { RecommendationCard } from '../components/CompetitionCard';
+import CompetitionSearch from '../components/CompetitionSearch';
 import { buildDashboardInsight } from '../lib/matcher';
 import { buildPreparationPlan } from '../lib/planner';
 import { SKILLS, GOAL_DIRECTIONS } from '../data/profile';
@@ -59,6 +61,8 @@ export default function Dashboard({
   onOpenCompetition,
   onNavigate,
   onOpenPlan,
+  searchToken = 0,
+  customCount = 0,
 }) {
   const top = topRecommendations[0];
   const insight = buildDashboardInsight(profile, topRecommendations);
@@ -101,6 +105,14 @@ export default function Dashboard({
               <UserRound size={16} />
               查看我的画像
             </button>
+            <button
+              type="button"
+              className="btn btn-hero-ghost hero-search-trigger"
+              onClick={() => document.getElementById('workbench-search-input')?.focus()}
+            >
+              <Search size={16} />
+              搜索竞赛
+            </button>
           </div>
           <div className="hero-strengths">
             <span>优势能力</span>
@@ -142,6 +154,15 @@ export default function Dashboard({
           )}
         </div>
       </section>
+
+      <CompetitionSearch
+        evaluations={ranked.all}
+        favorites={favorites}
+        focusToken={searchToken}
+        customCount={customCount}
+        onOpenCompetition={onOpenCompetition}
+        onNavigate={onNavigate}
+      />
 
       <div className="stat-strip">
         <StatCard
@@ -356,7 +377,7 @@ export default function Dashboard({
           <button type="button" className="directory-cta" onClick={() => onNavigate('directory')}>
             <span className="directory-cta-icon"><Compass size={20} /></span>
             <div>
-              <strong>浏览 84 项赛事库</strong>
+              <strong>浏览 {ranked.counts.total} 项赛事库</strong>
               <span>按 10 大类别自由探索</span>
             </div>
             <ArrowRight size={17} />

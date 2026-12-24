@@ -13,33 +13,17 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
+import iconUrl from '../assets/icon.png';
 
 export function Logo({ size = 42, inverted = false }) {
-  const gradientId = `logo-gradient-${useId().replace(/:/g, '')}`;
   return (
-    <div className={`brand-mark ${inverted ? 'is-inverted' : ''}`} style={{ width: size, height: size }}>
-      <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
-        <defs>
-          <linearGradient id={gradientId} x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#2C6BED" />
-            <stop offset="0.58" stopColor="#207FE5" />
-            <stop offset="1" stopColor="#12BFC8" />
-          </linearGradient>
-        </defs>
-        <rect width="48" height="48" rx="14" fill={`url(#${gradientId})`} />
-        <path
-          d="M11.5 32.8L20.6 23.6L26.4 29.3L37 18.6"
-          stroke="white"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          fill="none"
-        />
-        <circle cx="36.8" cy="18.7" r="3.2" fill="#B8FFFC" />
-        <path d="M11.8 17.4H18.8M15.3 13.9V20.9" stroke="white" strokeWidth="2" strokeLinecap="round" opacity="0.72" />
-        <circle cx="12" cy="35.6" r="1.5" fill="white" opacity="0.78" />
-      </svg>
-    </div>
+    <span
+      className={`brand-mark ${inverted ? 'is-inverted' : ''}`}
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+    >
+      <img src={iconUrl} width={size} height={size} alt="" draggable="false" />
+    </span>
   );
 }
 
@@ -48,7 +32,10 @@ export function Brand({ compact = false }) {
     <div className={`brand ${compact ? 'brand-compact' : ''}`}>
       <Logo size={compact ? 34 : 42} />
       <div className="brand-copy">
-        <div className="brand-name">竞智<span>AI</span></div>
+        <div className="brand-name">
+          竞智<span>AI</span>
+          <em className="brand-version">3.0</em>
+        </div>
         {!compact && <div className="brand-tagline">竞赛决策与成长规划</div>}
       </div>
     </div>

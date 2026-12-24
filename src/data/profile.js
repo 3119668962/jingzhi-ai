@@ -149,8 +149,24 @@ export function getMajorGroup(major = '') {
   return matched || MAJOR_GROUPS[MAJOR_GROUPS.length - 1];
 }
 
-export const DEGREES = ['本科', '专科（高职）', '硕士', '博士'];
-export const GRADE_OPTIONS = ['大一', '大二', '大三', '大四', '研一', '研二', '研三'];
+export const DEGREES = ['专科（高职）', '本科', '硕士', '博士'];
+
+// 年级随培养层次联动：本科只有大一~大四，硕士只有研一~研三，博士只有博一~博四。
+export const GRADES_BY_DEGREE = {
+  '专科（高职）': ['大一', '大二', '大三'],
+  本科: ['大一', '大二', '大三', '大四'],
+  硕士: ['研一', '研二', '研三'],
+  博士: ['博一', '博二', '博三', '博四'],
+};
+
+export const GRADE_OPTIONS = Object.values(GRADES_BY_DEGREE).reduce(
+  (list, grades) => list.concat(grades.filter((grade) => !list.includes(grade))),
+  [],
+);
+
+export function getGradeOptions(degree) {
+  return GRADES_BY_DEGREE[degree] || GRADES_BY_DEGREE['本科'];
+}
 
 export const DEFAULT_SKILLS = Object.fromEntries(SKILLS.map((skill) => [skill.id, 2]));
 

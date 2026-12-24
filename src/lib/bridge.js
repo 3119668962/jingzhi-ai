@@ -103,6 +103,6 @@ export const api = {
 
   async getAppInfo() {
     if (isDesktop) return window.jingzhi.getAppInfo();
-    return { version: '1.0.0', dataDir: '浏览器预览', platform: navigator.platform };
+    return { version: '3.0.0', dataDir: '浏览器预览模式（数据存于 localStorage）', platform: navigator.platform };
   },
 };

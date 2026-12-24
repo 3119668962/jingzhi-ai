@@ -5,6 +5,7 @@ import {
   Home,
   Library,
   Route,
+  Search,
   Settings,
   Sparkles,
   UserRound,
@@ -13,6 +14,7 @@ import { Brand } from './ui';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: '工作台', icon: Home, section: '发现' },
+  { id: 'search', label: '搜索赛事', icon: Search, section: '发现', shortcut: 'Ctrl K' },
   { id: 'discover', label: '智能推荐', icon: Sparkles, section: '发现', ai: true },
   { id: 'directory', label: '竞赛库', icon: Library, section: '发现' },
   { id: 'schedule', label: '时间冲突', icon: CalendarDays, section: '规划' },
@@ -21,9 +23,9 @@ const NAV_ITEMS = [
 ];
 
 const PAGE_META = {
-  dashboard: { title: '工作台', subtitle: '你的竞赛成长，从这里开始' },
+  dashboard: { title: '工作台', subtitle: '搜索赛事、查看推荐，从这里开始你的竞赛节奏' },
   discover: { title: '智能推荐', subtitle: '用多维画像找到真正适合你的竞赛' },
-  directory: { title: '竞赛库', subtitle: '2025 年教育部认可的 84 项全国大学生学科竞赛' },
+  directory: { title: '竞赛库', subtitle: '教育部认可的全国大学生学科竞赛目录' },
   schedule: { title: '时间冲突', subtitle: '让课程、备赛与竞赛日程在一个视图里协同' },
   plan: { title: '备赛计划', subtitle: '把推荐变成一条可执行的备赛路径' },
   profile: { title: '我的画像', subtitle: '画像越完整，推荐越贴近你' },
@@ -41,7 +43,15 @@ function formatToday() {
   return `${now.getMonth() + 1}月${now.getDate()}日 ${weekday}`;
 }
 
-export function Sidebar({ active, onNavigate, conflictCount, onOpenSettings, engineLabel }) {
+export function Sidebar({
+  active,
+  onNavigate,
+  onSearch,
+  conflictCount,
+  onOpenSettings,
+  engineLabel,
+  totalCount = 0,
+}) {
   const sections = ['发现', '规划', '我的'];
   return (
     <aside className="sidebar">
@@ -54,18 +64,20 @@ export function Sidebar({ active, onNavigate, conflictCount, onOpenSettings, eng
             <div className="nav-section-label">{section}</div>
             {NAV_ITEMS.filter((item) => item.section === section).map((item) => {
               const Icon = item.icon;
+              const isSearch = item.id === 'search';
               return (
                 <button
                   type="button"
                   key={item.id}
-                  className={`nav-item ${active === item.id ? 'is-active' : ''}`}
-                  onClick={() => onNavigate(item.id)}
+                  className={`nav-item ${!isSearch && active === item.id ? 'is-active' : ''} ${isSearch ? 'nav-item-search' : ''}`}
+                  onClick={() => (isSearch ? onSearch?.() : onNavigate(item.id))}
                 >
                   <span className="nav-icon">
                     <Icon size={19} strokeWidth={1.9} />
                   </span>
                   <span className="nav-label">{item.label}</span>
                   {item.ai && <span className="nav-ai-chip">AI</span>}
+                  {item.shortcut && <span className="nav-shortcut">{item.shortcut}</span>}
                   {item.id === 'schedule' && conflictCount > 0 && (
                     <span className="nav-count">{conflictCount}</span>
                   )}
@@ -88,7 +100,7 @@ export function Sidebar({ active, onNavigate, conflictCount, onOpenSettings, eng
             </span>
           </div>
           <strong>{engineLabel || '端侧智能匹配引擎'}</strong>
-          <p>84 项赛事已就绪 · 点击配置 AI 增强</p>
+          <p>{totalCount} 项赛事已就绪 · 点击配置 AI 增强</p>
           <ChevronRight size={16} className="engine-arrow" />
         </button>
         <div className="sidebar-footer">
@@ -98,14 +110,14 @@ export function Sidebar({ active, onNavigate, conflictCount, onOpenSettings, eng
             </span>
             <span className="nav-label">设置</span>
           </button>
-          <span className="version-label">v1.0</span>
+          <span className="version-label">v3.0.0</span>
         </div>
       </div>
     </aside>
   );
 }
 
-export function Topbar({ active, profile, onProfile, onNavigate, aiEnabled, conflictCount }) {
+export function Topbar({ active, profile, onProfile, onNavigate, onSearch, aiEnabled, conflictCount }) {
   const meta = PAGE_META[active] || PAGE_META.dashboard;
   return (
     <header className="topbar drag-region">
@@ -114,6 +126,16 @@ export function Topbar({ active, profile, onProfile, onNavigate, aiEnabled, conf
         <p>{meta.subtitle}</p>
       </div>
       <div className="topbar-actions no-drag">
+        <button
+          type="button"
+          className="topbar-search"
+          onClick={() => onSearch?.()}
+          title="搜索已收录赛事（Ctrl + K）"
+        >
+          <Search size={15} />
+          <span>搜索赛事</span>
+          <kbd>Ctrl K</kbd>
+        </button>
         <span className="topbar-date">{formatToday()}</span>
         <div className="ai-status-pill">
           <span className={`status-dot ${aiEnabled ? 'is-live' : ''}`} />
